@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 
@@ -29,10 +31,19 @@ export default function CreateEventPage() {
       const { data: { user} } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");
 
-      const { error } = await supabase
+      const baseSlug = form.title
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+      const slug = `${baseSlug}-${crypto.randomUUID().slice(0, 8)}`;
+      const inviteCode = form.invite_code.trim() || crypto.randomUUID().slice(0, 8);
+
+      const { data: createdEvent, error } = await supabase
         .from("events")
         .insert({
           host_id: user.id,
+          slug,
           title: form.title,
           description: form.description,
           budget_min: form.budget_min,
@@ -42,15 +53,17 @@ export default function CreateEventPage() {
           max_participants: parseInt(form.max_participants),
           pairing_mode: form.pairing_mode,
           join_mode: form.join_mode,
-          invite_code: form.invite_code,
+          invite_code: inviteCode,
           status: "pending",
-        });
+        })
+        .select("slug")
+        .single();
 
       if (error) throw error;
 
       setSuccess(true);
       setTimeout(() => {
-        window.location.href = `/event/${form.invite_code || "community-christmas-2026"}`;
+        window.location.href = `/event/${createdEvent.slug}`;
       }, 2000);
     } catch (e: any) {
       setError(e.message || "Failed to create event");
@@ -60,6 +73,8 @@ export default function CreateEventPage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-white to-{#fff5f5} p-4 md:p-8">
       <div className="max-w-2xl mx-auto bg-white rounded-xl p-8 shadow-lg">
+        {error && <p role="alert" className="text-red-600 mb-4">{error}</p>}
+        {success && <p role="status" className="text-green-700 mb-4">Event created. Redirecting...</p>}
         {step === 1 && (
           <div>
             <h2 className="text-2xl font-bold text-{#0b0b14} mb-6">Create Event</h2>
@@ -75,7 +90,7 @@ export default function CreateEventPage() {
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                   required
                   className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                  placeholder "Community Christmas Gift Exchange 2026"
+                  placeholder="Community Christmas Gift Exchange 2026"
                 />
               </div>
 
@@ -88,7 +103,7 @@ export default function CreateEventPage() {
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   rows={3}
                   className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                  placeholder "Share details about your gift exchange event..."
+                  placeholder="Share details about your gift exchange event..."
                 ></textarea>
               </div>
 
@@ -104,7 +119,7 @@ export default function CreateEventPage() {
                       onChange={(e) => setForm({ ...form, budget_min: e.target.value })}
                       min="0"
                       className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                      placeholder "₹5,000"
+                      placeholder="₹5,000"
                     />
                   </div>
                   <div>
@@ -114,7 +129,7 @@ export default function CreateEventPage() {
                       onChange={(e) => setForm({ ...form, budget_max: e.target.value })}
                       min="1"
                       className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                      placeholder "₹10,000"
+                      placeholder="₹10,000"
                     />
                   </div>
                 </div>
@@ -147,7 +162,8 @@ export default function CreateEventPage() {
               </div>
 
               <button
-                type="submit"
+                type="button"
+                onClick={nextStep}
                 className="w-full px-6 py-3 bg-{#FF2D55} text-white font-medium rounded-md hover:bg-{#EA214B} transition-colors"
               >
                 Next: Event Details
@@ -170,8 +186,9 @@ export default function CreateEventPage() {
                   value={form.max_participants}
                   onChange={(e) => setForm({ ...form, max_participants: e.target.value })}
                   min="4"
+                  required
                   className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                  placeholder "10"
+                  placeholder="10"
                 />
               </div>
 
@@ -230,7 +247,7 @@ export default function CreateEventPage() {
                   value={form.invite_code}
                   onChange={(e) => setForm({ ...form, invite_code: e.target.value })}
                   className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                  placeholder "auto-generated"
+                  placeholder="auto-generated"
                 />
                 <p className="text-xs text-{#6B7280} mt-1">
                   Share this code with participants to join
@@ -245,6 +262,7 @@ export default function CreateEventPage() {
               </button>
 
               <button
+                type="button"
                 onClick={prevStep}
                 className="w-full px-6 py-3 border border-{#E5E7EB} text-{#0b0b14} font-medium rounded-md hover:bg-{#F3F4F6} transition-colors mt-2"
               >

@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
@@ -91,7 +93,7 @@ export default function DashboardPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <span className="animate-spin inline-block mr-4 h-8 w-8 border-2 border-{#FF2D55} border-t-transparent rounded-full} />
+        <span className="animate-spin inline-block mr-4 h-8 w-8 border-2 border-{#FF2D55} border-t-transparent rounded-full" />
       </div>
     );
   }
@@ -164,7 +166,7 @@ export default function DashboardPage() {
                       {partner.full_name || "Your GiftMate"}
                     </p>
                     <p className="text-{#6B7280} text-xs">
-                      {new Date(p.created_at).toLocaleDateString()}
+                      {new Date(pair.created_at).toLocaleDateString()}
                     </p>
                   </div>
                 </div>

@@ -1,0 +1,15 @@
+# Dependencies and Next.js build output
+/node_modules/
+/.next/
+/out/
+/build/
+
+# TypeScript build metadata
+*.tsbuildinfo
+
+# Local environment files (keep the documented template)
+.env*
+!.env.example
+
+# Vercel local project settings
+.vercel/

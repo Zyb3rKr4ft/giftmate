@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
@@ -91,13 +93,14 @@ export default function InboxPage() {
     try {
       let image_url = null;
       if (imageFile) {
-        const { data: upload } = await supabase.storage
+        const { data: upload, error: uploadError } = await supabase.storage
           .from("pair-images")
           .upload(`/${pairId}/${imageFile.name}`, imageFile);
+        if (uploadError) throw uploadError;
         const { data: publicUrl } = supabase.storage
           .from("pair-images")
           .getPublicUrl(upload.path);
-        image_url = publicUrl.url;
+        image_url = publicUrl.publicUrl;
       }
 
       const { error } = await supabase
@@ -119,7 +122,7 @@ export default function InboxPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <span className="animate-spin inline-block mr-4 h-8 w-8 border-2 border-{#FF2D55} border-t-transparent rounded-full} />
+        <span className="animate-spin inline-block mr-4 h-8 w-8 border-2 border-{#FF2D55} border-t-transparent rounded-full" />
       </div>
     );
   }
