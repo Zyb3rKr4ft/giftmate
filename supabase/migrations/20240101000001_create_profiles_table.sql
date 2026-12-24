@@ -6,7 +6,7 @@ create table if not exists public.profiles (
   avatar_url text,
   whatsapp text,
   city text,
-  wishlist_text jsonb default '[]'::jsonb,
+  wishlist_text text default '',
   likes text default '',
   dislikes text default '',
   created_at timestamp with time zone default timezone('utc'::text, now()),

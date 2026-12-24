@@ -1,6 +1,6 @@
 -- Create events table
 create table if not exists public.events (
-  id uuid references auth.users on delete cascade not null primary key,
+  id uuid primary key default gen_random_uuid(),
   host_id uuid references auth.users not null,
   slug text unique not null,
   title text not null,
