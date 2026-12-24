@@ -95,16 +95,25 @@ The Supabase URL and anon key are used by the browser client at runtime; the app
 # 1. Install dependencies
 npm install
 
-# 2. Set up Supabase
-- Create a new Supabase project
-- Run the migrations in supabase/migrations/
-- Set up RLS policies in supabase/policies/
+# 2. Authenticate the Supabase CLI and link a staging project
+npx supabase login
+npx supabase link --project-ref YOUR_STAGING_PROJECT_REF
 
-# 3. Start development server
+# 3. Apply the versioned schema and RLS policies to staging after reviewing them
+npx supabase db push
+
+# 4. Deploy the pairing Edge Function to staging
+npx supabase functions deploy pair-users
+
+# 5. Start development server
 npm run dev
 
-# 4. Open http://127.0.0.1:3000
+# 6. Open http://127.0.0.1:3000
 ```
+
+The CLI can also run a full local Supabase stack with `npx supabase start`; this requires Docker and several gigabytes of free disk space. The RLS policy SQL is tracked in migrations for automatic setup; `supabase/policies/` retains readable policy source files.
+
+Do not link production or run `db push` against production until the migration plan has been reviewed and the changes are applied successfully to a staging project. Never share a Supabase access token or service-role key in chat or commit it to the repository.
 
 ## Deploy to Vercel
 

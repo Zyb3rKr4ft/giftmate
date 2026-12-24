@@ -9,3 +9,7 @@ create policy "Host can manage event participants" on public.event_participants
 
 create policy "Users can insert own participation" on public.event_participants
   for insert with check (auth.uid() = user_id);
+
+create policy "Users can update own pending participation" on public.event_participants
+  for update using (auth.uid() = user_id)
+  with check (auth.uid() = user_id and status = 'pending');
