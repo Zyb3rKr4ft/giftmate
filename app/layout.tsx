@@ -2,6 +2,9 @@ import "./globals.css";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL || "https://giftmate.myng.net",
+  ),
   title: "GiftMate - Find Your GiftMate",
   description: "Find your GiftMate. Gift someone. Feel loved.",
   openGraph: {
