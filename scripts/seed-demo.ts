@@ -218,9 +218,9 @@ async function main() {
   console.log("\nAll 10 users joined the event!\n");
 
   // 4. Run the pairing function
-  const { error: pairError } = await supabase
-    .from("functions")
-    .rpc("pair-users", { eventId: eventData.id });
+  const { error: pairError } = await supabase.functions.invoke("pair-users", {
+    body: { eventId: eventData.id },
+  });
 
   if (pairError) {
     console.error("Error running pairing function:", pairError.message);

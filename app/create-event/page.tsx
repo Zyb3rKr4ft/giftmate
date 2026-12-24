@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 
@@ -75,7 +77,7 @@ export default function CreateEventPage() {
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                   required
                   className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                  placeholder "Community Christmas Gift Exchange 2026"
+                  placeholder="Community Christmas Gift Exchange 2026"
                 />
               </div>
 
@@ -88,7 +90,7 @@ export default function CreateEventPage() {
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   rows={3}
                   className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                  placeholder "Share details about your gift exchange event..."
+                  placeholder="Share details about your gift exchange event..."
                 ></textarea>
               </div>
 
@@ -104,7 +106,7 @@ export default function CreateEventPage() {
                       onChange={(e) => setForm({ ...form, budget_min: e.target.value })}
                       min="0"
                       className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                      placeholder "₹5,000"
+                      placeholder="₹5,000"
                     />
                   </div>
                   <div>
@@ -114,7 +116,7 @@ export default function CreateEventPage() {
                       onChange={(e) => setForm({ ...form, budget_max: e.target.value })}
                       min="1"
                       className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                      placeholder "₹10,000"
+                      placeholder="₹10,000"
                     />
                   </div>
                 </div>
@@ -171,7 +173,7 @@ export default function CreateEventPage() {
                   onChange={(e) => setForm({ ...form, max_participants: e.target.value })}
                   min="4"
                   className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                  placeholder "10"
+                  placeholder="10"
                 />
               </div>
 
@@ -230,7 +232,7 @@ export default function CreateEventPage() {
                   value={form.invite_code}
                   onChange={(e) => setForm({ ...form, invite_code: e.target.value })}
                   className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                  placeholder "auto-generated"
+                  placeholder="auto-generated"
                 />
                 <p className="text-xs text-{#6B7280} mt-1">
                   Share this code with participants to join

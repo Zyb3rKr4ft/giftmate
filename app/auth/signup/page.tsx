@@ -1,5 +1,7 @@
+"use client";
+
 import { signUp } from "@/lib/supabase";
-import { useState, useEffect } from "react";
+import { useState, type ChangeEvent } from "react";
 
 export default function SignupPage() {
   const [form, setForm] = useState({
@@ -18,7 +20,7 @@ export default function SignupPage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<boolean | null>(null);
 
-  const handleChange = (e: React.ChangeEvent) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setForm({ ...form, [name]: value });
   };
@@ -195,16 +197,16 @@ export default function SignupPage() {
               Wishlist Items (3 items with link + price)
               <p className="text-xs text-{#6B7280} mt-1">
                 Separate with pipes: item1|link1|price1|item2|link2|price2|item3|link3|price3
-              </label>
-              <input
-                type="text"
-                name="wishlist_1"
-                value={form.wishlist_1}
-                onChange={handleChange}
-                className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                placeholder="Example: Gift card Amazon|https://amzn.to/...|₹500"
-              />
-            </div>
+              </p>
+            </label>
+            <input
+              type="text"
+              name="wishlist_1"
+              value={form.wishlist_1}
+              onChange={handleChange}
+              className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
+              placeholder="Example: Gift card Amazon|https://amzn.to/...|₹500"
+            />
           </div>
 
           <button

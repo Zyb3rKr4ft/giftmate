@@ -1,4 +1,6 @@
-import { useState, useEffect } from "react";
+"use client";
+
+import { useState, useEffect, type ChangeEvent } from "react";
 import { supabase } from "@/lib/supabase";
 
 export default function OnboardingPage() {
@@ -28,7 +30,7 @@ export default function OnboardingPage() {
     checkOnboarding();
   }, []);
 
-  const handleChange = (e: React.ChangeEvent) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setForm({ ...form, [name]: value });
   };
@@ -117,7 +119,7 @@ export default function OnboardingPage() {
               onChange={handleChange}
               required
               className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-              placeholder "giftmate-user-123"
+              placeholder="giftmate-user-123"
             />
           </div>
 
@@ -165,7 +167,7 @@ export default function OnboardingPage() {
               value={form.whatsapp}
               onChange={handleChange}
               className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-              placeholder "+1 234 567 8900"
+              placeholder="+1 234 567 8900"
             />
           </div>
 
@@ -180,7 +182,7 @@ export default function OnboardingPage() {
                 value={form.likes}
                 onChange={handleChange}
                 className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                placeholder "e.g., cooking, traveling, reading"
+                placeholder="e.g., cooking, traveling, reading"
               />
             </div>
             <div>
@@ -193,7 +195,7 @@ export default function OnboardingPage() {
                 value={form.dislikes}
                 onChange={handleChange}
                 className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                placeholder "e.g., spicy food, horror movies"
+                placeholder="e.g., spicy food, horror movies"
               />
             </div>
           </div>
@@ -204,13 +206,15 @@ export default function OnboardingPage() {
               <p className="text-xs text-{#6B7280} mt-1">
                 Format: item1|link1|price1|item2|link2|price2|item3|link3|price3
               </p>
+            </label>
+            <div className="space-y-2">
               <input
                 type="text"
                 name="wishlist_1"
                 value={form.wishlist_1}
                 onChange={handleChange}
                 className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                placeholder "Gift card Amazon|https://amzn.to/...|₹500"
+                placeholder="Gift card Amazon|https://amzn.to/...|₹500"
               />
               <input
                 type="text"
@@ -218,7 +222,7 @@ export default function OnboardingPage() {
                 value={form.wishlist_2}
                 onChange={handleChange}
                 className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                placeholder "Book|https://amzn.to/...|₹300"
+                placeholder="Book|https://amzn.to/...|₹300"
               />
               <input
                 type="text"
@@ -226,7 +230,7 @@ export default function OnboardingPage() {
                 value={form.wishlist_3}
                 onChange={handleChange}
                 className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                placeholder "Chocolate|https://amzn.to/...|₹200"
+                placeholder="Chocolate|https://amzn.to/...|₹200"
               />
             </div>
           </div>

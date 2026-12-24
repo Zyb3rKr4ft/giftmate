@@ -1,5 +1,7 @@
-import { signIn } from "@/lib/supabase";
-import { useState } from "react";
+"use client";
+
+import { signIn, signInWithGoogle } from "@/lib/supabase";
+import { useState, type ChangeEvent } from "react";
 
 export default function LoginPage() {
   const [form, setForm] = useState({
@@ -8,7 +10,7 @@ export default function LoginPage() {
   });
   const [error, setError] = useState<string | null>(null);
 
-  const handleChange = (e: React.ChangeEvent) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setForm({ ...form, [name]: value });
   };

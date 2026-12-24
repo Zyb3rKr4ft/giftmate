@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
@@ -6,6 +8,19 @@ export default function ProfilePage() {
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<any>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [form, setForm] = useState({
+    full_name: "",
+    username: "",
+    avatar_url: "",
+    whatsapp: "",
+    city: "",
+    wishlist_1: "",
+    wishlist_2: "",
+    wishlist_3: "",
+    likes: "",
+    dislikes: "",
+  });
 
   useEffect(() => {
     init();
@@ -36,6 +51,19 @@ export default function ProfilePage() {
         const items = profileData.wishlist_text.split(" | ");
         setWishlist(items);
       }
+      const items = profileData?.wishlist_text?.split(" | ") || [];
+      setForm({
+        full_name: profileData?.full_name || "",
+        username: profileData?.username || "",
+        avatar_url: profileData?.avatar_url || "",
+        whatsapp: profileData?.whatsapp || "",
+        city: profileData?.city || "",
+        wishlist_1: items[0] || "",
+        wishlist_2: items[1] || "",
+        wishlist_3: items[2] || "",
+        likes: profileData?.likes || "",
+        dislikes: profileData?.dislikes || "",
+      });
 
       setLoading(false);
     } catch (e: any) {
@@ -57,16 +85,27 @@ export default function ProfilePage() {
           avatar_url: form.avatar_url,
           whatsapp: form.whatsapp,
           city: form.city,
-          wishlist_text: form.wishlist_text.join(" | "),
+          wishlist_text: [
+            form.wishlist_1,
+            form.wishlist_2,
+            form.wishlist_3,
+          ].filter(Boolean).join(" | "),
           likes: form.likes,
           dislikes: form.dislikes,
         })
         .eq("id", user?.id);
 
       if (error) throw error;
-      setProfile(await supabase.from("profiles").select("*").eq("id", user?.id).single());
+      const { data: updatedProfile, error: updatedProfileError } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user?.id)
+        .single();
+      if (updatedProfileError) throw updatedProfileError;
+      setProfile(updatedProfile);
       setLoading(false);
     } catch (e: any) {
+      setError(e.message || "Failed to update profile");
       setLoading(false);
     }
   };
@@ -74,7 +113,7 @@ export default function ProfilePage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <span className="animate-spin inline-block mr-4 h-8 w-8 border-2 border-{#FF2D55} border-t-transparent rounded-full} />
+        <span className="animate-spin inline-block mr-4 h-8 w-8 border-2 border-{#FF2D55} border-t-transparent rounded-full" />
       </div>
     );
   }
@@ -119,7 +158,7 @@ export default function ProfilePage() {
                 onChange={(e) => setForm({ ...form, username: e.target.value })}
                 required
                 className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                placeholder "giftmate-user-123"
+                placeholder="giftmate-user-123"
               />
             </div>
 
@@ -133,7 +172,7 @@ export default function ProfilePage() {
                 value={profile.avatar_url || ""}
                 onChange={(e) => setForm({ ...form, avatar_url: e.target.value })}
                 className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                placeholder "https://ui-avatars.com/api/?..."
+                placeholder="https://ui-avatars.com/api/?..."
               />
               <p className="text-xs text-{#6B7280} mt-1">
                 Use a public image URL
@@ -164,7 +203,7 @@ export default function ProfilePage() {
                 value={profile.whatsapp || ""}
                 onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
                 className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                placeholder "+1 234 567 8900"
+                placeholder="+1 234 567 8900"
               />
             </div>
 
@@ -178,7 +217,7 @@ export default function ProfilePage() {
                 value={profile.likes || ""}
                 onChange={(e) => setForm({ ...form, likes: e.target.value })}
                 className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                placeholder "e.g., cooking, traveling, reading"
+                placeholder="e.g., cooking, traveling, reading"
               />
             </div>
 
@@ -192,7 +231,7 @@ export default function ProfilePage() {
                 value={profile.dislikes || ""}
                 onChange={(e) => setForm({ ...form, dislikes: e.target.value })}
                 className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                placeholder "e.g., spicy food, horror movies"
+                placeholder="e.g., spicy food, horror movies"
               />
             </div>
 
@@ -206,26 +245,26 @@ export default function ProfilePage() {
               <input
                 type="text"
                 name="wishlist_1"
-                value={wishlist?.[0] || ""}
+                value={form.wishlist_1}
                 onChange={(e) => setForm({ ...form, wishlist_1: e.target.value })}
                 className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                placeholder "Gift card Amazon|https://amzn.to/...|₹500"
+                placeholder="Gift card Amazon|https://amzn.to/...|₹500"
               />
               <input
                 type="text"
                 name="wishlist_2"
-                value={wishlist?.[1] || ""}
+                value={form.wishlist_2}
                 onChange={(e) => setForm({ ...form, wishlist_2: e.target.value })}
                 className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                placeholder "Book|https://amzn.to/...|₹300"
+                placeholder="Book|https://amzn.to/...|₹300"
               />
               <input
                 type="text"
                 name="wishlist_3"
-                value={wishlist?.[2] || ""}
+                value={form.wishlist_3}
                 onChange={(e) => setForm({ ...form, wishlist_3: e.target.value })}
                 className="w-full px-4 py-3 border border-{#E5E7EB} rounded-md focus:outline-none focus:border-{#FF2D55}"
-                placeholder "Chocolate|https://amzn.to/...|₹200"
+                placeholder="Chocolate|https://amzn.to/...|₹200"
               />
             </div>
 

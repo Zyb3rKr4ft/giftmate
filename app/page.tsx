@@ -1,4 +1,7 @@
+"use client";
+
 import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 
 export default function LandingPage() {
   const [events, setEvents] = useState<any[]>([]);
@@ -28,7 +31,7 @@ export default function LandingPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <span className="animate-spin inline-block mr-4 h-8 w-8 border-2 border-{#FF2D55} border-t-transparent rounded-full} />
+        <span className="animate-spin inline-block mr-4 h-8 w-8 border-2 border-{#FF2D55} border-t-transparent rounded-full" />
       </div>
     );
   }

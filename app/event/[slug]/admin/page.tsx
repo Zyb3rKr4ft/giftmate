@@ -1,4 +1,7 @@
-import { useEffect, useState, useParams } from "react";
+"use client";
+
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 
 export default function AdminDashboard() {
@@ -84,9 +87,9 @@ export default function AdminDashboard() {
 
   const triggerPairing = async () => {
     try {
-      const { error } = await supabase
-        .from("functions")
-        .rpc("pair-users", { eventId: event.id });
+      const { error } = await supabase.functions.invoke("pair-users", {
+        body: { eventId: event.id },
+      });
 
       if (error) throw error;
     } catch (e: any) {

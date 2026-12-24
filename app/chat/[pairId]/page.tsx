@@ -1,8 +1,11 @@
-import { useEffect, useState, useParams } from "react";
+"use client";
+
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 
 export default function ChatPage() {
-  const { pairId } = useParams();
+  const { pairId } = useParams<{ pairId: string }>();
   const [messages, setMessages] = useState<any[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(true);
@@ -10,6 +13,8 @@ export default function ChatPage() {
   const [partner, setPartner] = useState<any>(null);
   const [secretMode, setSecretMode] = useState(true);
   const [user, setUser] = useState<any>(null);
+  const [error, setError] = useState<string | null>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     init();
@@ -100,35 +105,38 @@ export default function ChatPage() {
     }
   };
 
-  const handleImageSelect = (e: React.ChangeEvent) => {
+  const handleImageSelect = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (!file || !user) return;
 
-    const { data: upload } = supabase.storage
-      .from("pair-images")
-      .upload(`/${pairId}/${file.name}`, file);
+    try {
+      const { data: upload, error: uploadError } = await supabase.storage
+        .from("pair-images")
+        .upload(`${pairId}/${crypto.randomUUID()}-${file.name}`, file);
+      if (uploadError) throw uploadError;
 
-    if (upload.error) {
-      alert(upload.error.message);
-      return;
+      const { data: publicUrl } = supabase.storage
+        .from("pair-images")
+        .getPublicUrl(upload.path);
+      const { data: message, error: messageError } = await supabase
+        .from("pair_messages")
+        .insert({
+          pair_id: pairId,
+          sender_id: user.id,
+          content_text: "",
+          image_url: publicUrl.publicUrl,
+          is_system: false,
+        })
+        .select(`*, profiles!sender_id (full_name, avatar_url)`)
+        .single();
+      if (messageError) throw messageError;
+
+      setMessages((previous) => [...previous, message]);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Image upload failed");
+    } finally {
+      e.target.value = "";
     }
-
-    const { data: publicUrl } = supabase.storage
-      .from("pair-images")
-      .getPublicUrl(upload.path);
-
-    handleSend(e);
-    // We need to manually add the message with image
-    const newMessage = {
-      id: crypto.randomUUID(),
-      pair_id: pairId,
-      sender_id: user?.id,
-      content_text: "",
-      image_url: publicUrl.publicUrl,
-      is_system: false,
-      created_at: new Date().toISOString(),
-    };
-    setMessages(prev => [newMessage, ...prev]);
   };
 
   const revealName = () => {
@@ -140,7 +148,7 @@ export default function ChatPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <span className="animate-spin inline-block mr-4 h-8 w-8 border-2 border-{#FF2D55} border-t-transparent rounded-full} />
+        <span className="animate-spin inline-block mr-4 h-8 w-8 border-2 border-{#FF2D55} border-t-transparent rounded-full" />
       </div>
     );
   }
@@ -169,7 +177,7 @@ export default function ChatPage() {
               className="w-12 h-12 rounded-full object-cover"
             />
             <div>
-              <p className="font-medium text-{#0b0b14}>{partner.full_name || "Your GiftMate"}</p>
+              <p className="font-medium text-{#0b0b14}">{partner.full_name || "Your GiftMate"}</p>
               <p className="text-{#6B7280} text-sm">
                 {secretMode ? "Chat is secret until exchange date" : "Real name visible"}
               </p>
@@ -185,6 +193,7 @@ export default function ChatPage() {
 
         {/* Chat messages */}
         <div className="h-96 overflow-y-auto mb-4 padding-y">
+          {error && <p role="alert" className="text-red-600">{error}</p>}
           {messages.map((msg) => {
             const isSystem = msg.is_system;
             const isMe = msg.sender_id === user?.id;
@@ -221,7 +230,6 @@ export default function ChatPage() {
                         )}
                       </div>
                     </div>
-                  </div>
                 )}
 
                 {isSystem && !isMe && (
@@ -261,12 +269,15 @@ export default function ChatPage() {
           {/* Photo upload */}
           <div className="mt-2">
             <input
+              ref={imageInputRef}
               type="file"
               accept="image/*"
               onChange={handleImageSelect}
               className="hidden"
             />
             <button
+              type="button"
+              onClick={() => imageInputRef.current?.click()}
               className="text-{#6B7280} text-sm hover:text-{#FF2D55} transition-colors mt-1"
             >
               Add photo
