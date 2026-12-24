@@ -1,0 +1,10 @@
+{
+  "templateId": "empty",
+  "devServerCommand": "npm run dev",
+  "scripts": {
+    "dev": "npm run dev"
+  },
+  "agent": {
+    "askUser": true
+  }
+}
